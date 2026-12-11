@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GharHisab - Tile, Marble aur Ghar Banane ka Calculator (₹)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f4f6f9; color: #222; line-height: 1.6; }
+
+        header { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 18px 20px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        header h1 { font-size: 24px; letter-spacing: 0.5px; }
+        header p { font-size: 13px; opacity: 0.9; margin-top: 4px; }
+        .pro-badge { background: #ffb703; color: #000; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; display: inline-block; margin-top: 8px; cursor: pointer; }
+
+        .container { max-width: 600px; margin: 20px auto; padding: 0 15px; }
+
+        .tabs { display: flex; gap: 10px; margin-bottom: 15px; }
+        .tab-btn { flex: 1; padding: 12px; border: none; background: #fff; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.05); color: #555; }
+        .tab-btn.active { background: #1e3c72; color: white; }
+
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 20px; }
+        .card h2 { font-size: 18px; margin-bottom: 15px; color: #1e3c72; border-bottom: 1px solid #eee; padding-bottom: 8px; }
+
+        .form-group { margin-bottom: 14px; text-align: left; }
+        label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 5px; color: #333; }
+        input, select { width: 100%; padding: 11px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; }
+        input:focus, select:focus { outline: none; border-color: #1e3c72; }
+        .row { display: flex; gap: 10px; }
+        .row .form-group { flex: 1; }
+
+        .btn-primary { width: 100%; padding: 13px; background: #28a745; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 5px; }
+        .btn-primary:hover { background: #218838; }
+        .btn-pro { width: 100%; padding: 12px; background: #ffb703; color: #111; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 12px; }
+
+        .result-box { background: #eef6ff; border-left: 4px solid #1e3c72; padding: 15px; border-radius: 8px; margin-top: 18px; display: none; }
+        .result-item { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 15px; }
+        .result-item strong { color: #1e3c72; }
+        .total-cost { font-size: 18px; font-weight: bold; color: #28a745; border-top: 1px dashed #ccc; padding-top: 8px; margin-top: 8px; }
+
+        .sub-card { background: linear-gradient(135deg, #232526, #414345); color: white; padding: 20px; border-radius: 12px; text-align: center; }
+        .sub-card h3 { color: #ffb703; font-size: 20px; margin-bottom: 8px; }
+        .sub-card ul { list-style: none; text-align: left; margin: 15px 0; font-size: 14px; }
+        .sub-card ul li { margin-bottom: 8px; }
+        .sub-card ul li::before { content: "✔ "; color: #ffb703; font-weight: bold; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); justify-content: center; align-items: center; padding: 15px; z-index: 1000; }
+        .modal-content { background: white; padding: 24px; border-radius: 12px; max-width: 420px; width: 100%; text-align: center; }
+        .close-btn { margin-top: 12px; background: #e9ecef; color: #333; border: none; padding: 9px 16px; border-radius: 6px; cursor: pointer; width: 100%; font-weight: 600; }
+        .status-msg { margin-top: 12px; padding: 10px; border-radius: 8px; font-size: 13px; display: none; background: #e8f5e9; color: #1b5e20; text-align: left; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🏠 GharHisab</h1>
+        <p>Tile, Marble aur Ghar Banane ka Asaan Hisab (₹ INR)</p>
+        <div class="pro-badge" onclick="openModal()">⭐ Pro Plan: ₹79/महीना</div>
+    </header>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('tile', this)">🧱 Tile / Marble</button>
+            <button class="tab-btn" onclick="switchTab('cement', this)">🏗️ Cement / Plaster</button>
+        </div>
+
+        <div id="tile-section" class="card">
+            <h2>Tile aur Marble Calculator</h2>
+            <div class="row">
+                <div class="form-group">
+                    <label>Lambai (Foot mein)</label>
+                    <input type="number" id="length" placeholder="Jaise: 12">
+                </div>
+                <div class="form-group">
+                    <label>Chaudai (Foot mein)</label>
+                    <input type="number" id="width" placeholder="Jaise: 10">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Tile ka Size chunein</label>
+                <select id="tileSize">
+                    <option value="4">2 x 2 Foot (4 sq.ft / tile)</option>
+                    <option value="8">2 x 4 Foot (8 sq.ft / tile)</option>
+                    <option value="1">1 x 1 Foot (1 sq.ft / tile)</option>
+                    <option value="1.5">1 x 1.5 Foot (Wall Tile)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Rate (₹ per Sq. Foot)</label>
+                <input type="number" id="rate" value="45">
+            </div>
+
+            <button class="btn-primary" onclick="calculateTiles()">Hisab Dekhein (₹)</button>
+
+            <div id="tile-result" class="result-box">
+                <div class="result-item"><span>Kul Area:</span> <strong id="res-area">0 sq.ft</strong></div>
+                <div class="result-item"><span>10% Cut-Piece (Wastage) ke saath:</span> <strong id="res-total-area">0 sq.ft</strong></div>
+                <div class="result-item"><span>Kul Tiles lagenge:</span> <strong id="res-tiles">0 Pieces</strong></div>
+                <div class="result-item total-cost"><span>Andaza Kharcha:</span> <span id="res-cost">₹0</span></div>
+                <button class="btn-pro" onclick="openModal()">📄 Client ke liye PDF Bill Banayein (Pro)</button>
+            </div>
+        </div>
+
+        <div id="cement-section" class="card" style="display:none;">
+            <h2>Diwar Plaster & Cement Calculator</h2>
+            <div class="form-group">
+                <label>Diwar / Farsh ka Total Area (Sq. Foot)</label>
+                <input type="number" id="plasterArea" placeholder="Jaise: 500">
+            </div>
+            <div class="form-group">
+                <label>1 Bori Cement ka Rate (₹)</label>
+                <input type="number" id="cementRate" value="380">
+            </div>
+            <button class="btn-primary" onclick="calculateCement()">Cement Hisab Dekhein (₹)</button>
+
+            <div id="cement-result" class="result-box">
+                <div class="result-item"><span>Andaza Cement Bori:</span> <strong id="res-bags">0 Bori</strong></div>
+                <div class="result-item"><span>Andaza Reti (Sand):</span> <strong id="res-sand">0 CFT</strong></div>
+                <div class="result-item total-cost"><span>Cement ka Kharcha:</span> <span id="res-cement-cost">₹0</span></div>
+            </div>
+        </div>
+
+        <div class="sub-card">
+            <h3>GharHisab PRO Membership</h3>
+            <p>Thekedaron aur Makan Malikon ke liye khaas suvidha</p>
+            <ul>
+                <li>Apne naam aur number ke saath PDF Quotation/Bill download karein</li>
+                <li>Labour Rate + Material ka poora budget ek click mein</li>
+                <li>Subscription lete hi WhatsApp par turant confirmation message</li>
+                <li>Bina kisi rukawat ke unlimited hisab</li>
+            </ul>
+            <button class="btn-pro" onclick="openModal()">Sirf ₹79 / Mahina mein Shuru Karein</button>
+        </div>
+    </div>
+
+    <!-- Subscription & WhatsApp Modal -->
+    <div id="proModal" class="modal">
+        <div class="modal-content">
+            <h3 style="color:#1e3c72;">GharHisab PRO (₹79/माह)</h3>
+            <p style="margin:8px 0 14px; font-size:13px; color:#555;">Apna naam aur WhatsApp number daalein. Subscription ke baad WhatsApp par confirmation message aayega.</p>
+
+            <div class="form-group">
+                <label>Aapka Naam</label>
+                <input type="text" id="userName" placeholder="Apna poora naam likhein">
+            </div>
+
+            <div class="form-group">
+                <label>WhatsApp Number (10 ank)</label>
+                <input type="tel" id="userWhatsapp" maxlength="10" placeholder="Jaise: 9876543210">
+            </div>
+
+            <div style="background:#f8f9fa; padding:10px; border-radius:8px; font-weight:bold; font-size:17px; color:#28a745; margin-bottom:12px;">
+                Plan Amount: ₹79.00 INR / Mahina
+            </div>
+
+            <button class="btn-primary" onclick="handleSubscription()">₹79 Subscription Lein & WhatsApp Message Bhejein</button>
+            <div id="subStatus" class="status-msg"></div>
+            <button class="close-btn" onclick="closeModal()">Band Karein</button>
+        </div>
+    </div>
+
+    <script>
+        // Secret/Webhook endpoint ko Netlify Environment / Backend function ke zariye rakhein.
+        // Yahan koi secret key ya token seedha na likhein.
+        const WHATSAPP_WEBHOOK_URL = "";
+
+        function switchTab(tab, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('tile-section').style.display = tab === 'tile' ? 'block' : 'none';
+            document.getElementById('cement-section').style.display = tab === 'cement' ? 'block' : 'none';
+        }
+
+        function calculateTiles() {
+            let l = parseFloat(document.getElementById('length').value);
+            let w = parseFloat(document.getElementById('width').value);
+            let size = parseFloat(document.getElementById('tileSize').value);
+            let rate = parseFloat(document.getElementById('rate').value);
+
+            if (!l || !w || !rate) {
+                alert("Kripya lambai, chaudai aur rate sahi se bharein!");
+                return;
+            }
+
+            let area = l * w;
+            let totalArea = area * 1.10;
+            let tilesCount = Math.ceil(totalArea / size);
+            let totalCost = Math.round(totalArea * rate);
+
+            document.getElementById('res-area').innerText = area.toFixed(1) + " sq.ft";
+            document.getElementById('res-total-area').innerText = totalArea.toFixed(1) + " sq.ft";
+            document.getElementById('res-tiles').innerText = tilesCount + " Tiles";
+            document.getElementById('res-cost').innerText = "₹" + totalCost.toLocaleString('en-IN');
+            document.getElementById('tile-result').style.display = 'block';
+        }
+
+        function calculateCement() {
+            let area = parseFloat(document.getElementById('plasterArea').value);
+            let rate = parseFloat(document.getElementById('cementRate').value);
+
+            if (!area || !rate) {
+                alert("Kripya area aur cement rate bharein!");
+                return;
+            }
+
+            let bags = Math.ceil(area / 45);
+            let sand = Math.round(bags * 6);
+            let cost = bags * rate;
+
+            document.getElementById('res-bags').innerText = bags + " Bori";
+            document.getElementById('res-sand').innerText = sand + " CFT";
+            document.getElementById('res-cement-cost').innerText = "₹" + cost.toLocaleString('en-IN');
+            document.getElementById('cement-result').style.display = 'block';
+        }
+
+        async function handleSubscription() {
+            const name = document.getElementById('userName').value.trim();
+            const phone = document.getElementById('userWhatsapp').value.trim();
+            const statusBox = document.getElementById('subStatus');
+
+            if (!name) {
+                alert("Kripya apna naam daalein!");
+                return;
+            }
+            if (!/^[6-9]\d{9}$/.test(phone)) {
+                alert("Kripya sahi 10 ankon ka WhatsApp number daalein!");
+                return;
+            }
+
+            const messageText = `Thanks for subscription, ${name}! Bahut-bahut shukriya aapne GharHisab Pro (₹79) liya. Aapka kaam ab aasan ho jayega.`;
+
+            statusBox.style.display = 'block';
+            statusBox.innerHTML = `<strong>✅ Details Tayar:</strong><br>Naam: ${name}<br>WhatsApp: +91 ${phone}<br><br><strong>WhatsApp Message:</strong><br>"${messageText}"`;
+
+            if (WHATSAPP_WEBHOOK_URL) {
+                try {
+                    await fetch(WHATSAPP_WEBHOOK_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            name: name,
+                            whatsapp: "91" + phone,
+                            plan: "₹79/month",
+                            message: messageText
+                        })
+                    });
+                } catch (err) {
+                    console.error("Webhook error:", err);
+                }
+            }
+        }
+
+        function openModal() {
+            document.getElementById('proModal').style.display = 'flex';
+        }
+        function closeModal() {
+            document.getElementById('proModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
