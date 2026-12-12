@@ -282,6 +282,21 @@
 
   <script>
     const QR_FILE_NAME = "AccountQRCodeFino Payments Bank - 2824_LIGHT_THEME.png";
+    const FREE_HISAB_LIMIT = 3;
+    const HISAB_COUNT_KEY = "gharhisabFreeHisabCount";
+
+    function canCalculateHisab() {
+      const savedCount = Number.parseInt(localStorage.getItem(HISAB_COUNT_KEY), 10);
+      const count = Number.isFinite(savedCount) && savedCount > 0 ? savedCount : 0;
+
+      if (count >= FREE_HISAB_LIMIT) {
+        openProModal();
+        return false;
+      }
+
+      localStorage.setItem(HISAB_COUNT_KEY, String(count + 1));
+      return true;
+    }
 
     function maskPhone(phone) {
       const clean = phone.replace(/\D/g, '');
@@ -298,6 +313,8 @@
     }
 
     function calculateTile() {
+      if (!canCalculateHisab()) return;
+
       const l = parseFloat(document.getElementById('lengthFt').value) || 0;
       const w = parseFloat(document.getElementById('widthFt').value) || 0;
       const tileSqFt = parseFloat(document.getElementById('tileSize').value) || 4;
@@ -316,6 +333,8 @@
     }
 
     function calculateCement() {
+      if (!canCalculateHisab()) return;
+
       const l = parseFloat(document.getElementById('plasterLen').value) || 0;
       const w = parseFloat(document.getElementById('plasterWid').value) || 0;
       const bagRate = parseFloat(document.getElementById('bagRate').value) || 0;
