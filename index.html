@@ -39,6 +39,17 @@
       font-size: 14px;
     }
     .tab-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+    .free-hisab-notice {
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
     .card {
       background: #fff;
       border-radius: 14px;
@@ -158,6 +169,8 @@
       <button id="tabTileBtn" class="tab-btn active" onclick="switchTab('tile')">🧱 Tile / Marble</button>
       <button id="tabCementBtn" class="tab-btn" onclick="switchTab('cement')">🏗️ Cement / Plaster</button>
     </div>
+
+    <div id="freeHisabNotice" class="free-hisab-notice" aria-live="polite"></div>
 
     <div id="tileSection" class="card">
       <h2 style="margin-top:0; font-size:18px;">Tile aur Marble Calculator</h2>
@@ -285,16 +298,30 @@
     const FREE_HISAB_LIMIT = 3;
     const HISAB_COUNT_KEY = "gharhisabFreeHisabCount";
 
-    function canCalculateHisab() {
+    function getHisabCount() {
       const savedCount = Number.parseInt(localStorage.getItem(HISAB_COUNT_KEY), 10);
-      const count = Number.isFinite(savedCount) && savedCount > 0 ? savedCount : 0;
+      return Number.isFinite(savedCount) && savedCount > 0 ? savedCount : 0;
+    }
+
+    function updateFreeHisabNotice() {
+      const remaining = Math.max(0, FREE_HISAB_LIMIT - getHisabCount());
+      const notice = document.getElementById('freeHisabNotice');
+      notice.innerText = remaining > 0
+        ? `3 बार फ्री हिसाब • बचे हुए: ${remaining}`
+        : 'आपके 3 फ्री हिसाब पूरे हो गए। आगे हिसाब के लिए PRO लें।';
+    }
+
+    function canCalculateHisab() {
+      const count = getHisabCount();
 
       if (count >= FREE_HISAB_LIMIT) {
+        updateFreeHisabNotice();
         openProModal();
         return false;
       }
 
       localStorage.setItem(HISAB_COUNT_KEY, String(count + 1));
+      updateFreeHisabNotice();
       return true;
     }
 
@@ -377,6 +404,8 @@
       document.getElementById('qrImg').src = encodeURI(QR_FILE_NAME);
       document.getElementById('qrBox').classList.remove('hidden');
     }
+
+    updateFreeHisabNotice();
   </script>
 </body>
 </html>
