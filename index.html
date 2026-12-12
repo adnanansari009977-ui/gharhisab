@@ -281,8 +281,7 @@
   </div>
 
   <script>
-    // YAHAN APNI UPLOAD KI HUI QR FILE KA PURA NAAM DALEIN (jaise: "qr.png" ya "AccountQRCodeFino Pay....png")
-    const QR_FILE_NAME = "AccountQRCodeFino Pay....png";
+    const QR_FILE_NAME = "AccountQRCodeFino Payments Bank - 2824_LIGHT_THEME.png";
 
     function maskPhone(phone) {
       const clean = phone.replace(/\D/g, '');
@@ -355,18 +354,6 @@
     }
 
     function showQRBox() {
-      const name = document.getElementById('userName').value.trim();
-      const phone = document.getElementById('userWhatsapp').value.trim();
-
-      if (!name) {
-        alert('Kripya apna naam likhein.');
-        return;
-      }
-      if (!/^\d{10}$/.test(phone)) {
-        alert('Kripya sahi 10-ank ka WhatsApp number likhein.');
-        return;
-      }
-
       updatePreview();
       document.getElementById('qrImg').src = encodeURI(QR_FILE_NAME);
       document.getElementById('qrBox').classList.remove('hidden');
@@ -374,4 +361,3 @@
   </script>
 </body>
 </html>
-AccountQRCodeFino Payments Bank - 2824_LIGHT_THEME.png
